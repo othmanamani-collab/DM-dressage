@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Harmonie & Obéissance | Nutrition Canine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #ce9d2a;
+            --gold-soft: rgba(206, 157, 42, 0.1);
+            --dark-bg: #0d0f11;
+            --card-bg: #16191d;
+            --input-bg: #212529;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+
+        body { 
+            background-color: var(--dark-bg); color: var(--text-main); 
+            font-family: 'Inter', sans-serif; display: flex; justify-content: center; 
+            align-items: flex-start; min-height: 100vh; padding: 15px;
+        }
+
+        .container { 
+            width: 100%; max-width: 500px; background: var(--card-bg); 
+            border-radius: 30px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.5); 
+            border: 1px solid rgba(255,255,255,0.05); margin: auto;
+        }
+
+        .header { 
+            background: linear-gradient(to bottom, rgba(206, 157, 42, 0.12), transparent); 
+            padding: 40px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; 
+        }
+
+        .logo-wrapper {
+            position: relative; width: 110px; height: 110px; margin-bottom: 20px;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .logo { 
+            width: 100px; height: 100px; border-radius: 50%; object-fit: cover; 
+            border: 2px solid var(--gold); padding: 4px; background: var(--card-bg); 
+            z-index: 2; animation: pulseLogo 3s infinite ease-in-out;
+        }
+        .logo-wrapper::after {
+            content: ""; position: absolute; width: 106px; height: 106px; border-radius: 50%;
+            border: 2px solid transparent; border-top-color: var(--gold); border-bottom-color: var(--gold);
+            animation: spin 4s linear infinite; z-index: 1;
+        }
+
+        @keyframes pulseLogo { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        h2 { font-family: 'Montserrat', sans-serif; text-transform: uppercase; letter-spacing: 2px; font-size: 0.9rem; font-weight: 800; }
+
+        .form-body { padding: 25px; }
+        
+        label { display: block; margin-bottom: 10px; font-size: 0.65rem; text-transform: uppercase; color: var(--gold); letter-spacing: 1.5px; font-weight: 700; }
+
+        input[type="text"], input[type="number"], textarea { 
+            width: 100%; background: var(--input-bg); border: 1px solid rgba(255,255,255,0.05); 
+            padding: 14px; border-radius: 12px; color: white; outline: none; transition: 0.3s; 
+            font-size: 16px; /* Empêche le zoom iOS */
+        }
+        input:focus, textarea:focus { border-color: var(--gold); background: #2a2e33; }
+
+        .segmented-control {
+            display: flex; background: var(--input-bg); padding: 4px; border-radius: 12px; gap: 4px; margin-bottom: 20px;
+        }
+        .segment-btn {
+            flex: 1; padding: 10px; border-radius: 8px; border: none; background: transparent;
+            color: var(--text-muted); font-size: 0.8rem; font-weight: 600; cursor: pointer;
+        }
+        .segment-btn.active { background: var(--gold); color: var(--dark-bg); font-weight: 700; }
+
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+
+        .search-container { position: relative; margin-bottom: 20px; }
+        .race-suggestions {
+            position: absolute; top: 100%; left: 0; right: 0; background: #1f2327;
+            border-radius: 12px; margin-top: 5px; max-height: 180px; overflow-y: auto;
+            z-index: 100; border: 1px solid var(--gold); display: none;
+        }
+        .suggestion-item { padding: 12px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.9rem; }
+        .suggestion-item:hover { background: var(--gold); color: var(--dark-bg); }
+
+        .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 25px; }
+        .product-card { 
+            background: var(--input-bg); padding: 12px; border-radius: 15px; 
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+            cursor: pointer; border: 1px solid transparent; transition: 0.2s;
+        }
+        .product-card.selected { border-color: var(--gold); background: var(--gold-soft); }
+        .check-circle { width: 16px; height: 16px; border: 2px solid #3d4248; border-radius: 50%; margin-bottom: 8px; }
+        .selected .check-circle { background: var(--gold); border-color: var(--gold); }
+        .p-name { font-size: 0.75rem; font-weight: 600; margin-bottom: 8px; }
+
+        .qty-controls { display: none; align-items: center; gap: 10px; background: var(--dark-bg); padding: 3px 10px; border-radius: 20px; }
+        .selected .qty-controls { display: flex; }
+        .qty-btn { color: var(--gold); background: none; border: none; font-size: 1.2rem; cursor: pointer; padding: 0 5px; }
+
+        #allergyDetailsContainer { display: none; margin-top: -10px; margin-bottom: 20px; }
+
+        .btn-send { 
+            width: 100%; padding: 18px; background: var(--gold); border: none; border-radius: 12px; 
+            color: var(--dark-bg); font-family: 'Montserrat', sans-serif; font-weight: 800; 
+            text-transform: uppercase; cursor: pointer; letter-spacing: 1px; font-size: 0.9rem;
+        }
+
+        @media (max-width: 450px) { 
+            .row { grid-template-columns: 1fr; gap: 0; } 
+            .product-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="logo-wrapper">
+            <img src="logo.jpeg" alt="Logo" class="logo">
+        </div>
+        <h2>Nutrition Canine Personnalisée</h2>
+    </div>
+
+    <div class="form-body">
+        <form id="orderForm">
+            <div class="search-container">
+                <label>Race du chien</label>
+                <input type="text" id="raceInput" placeholder="Chercher une race..." autocomplete="off" required>
+                <div id="raceSuggestions" class="race-suggestions"></div>
+            </div>
+
+            <div class="row">
+                <div>
+                    <label>Stérilisé ?</label>
+                    <div class="segmented-control" id="steriliseControl">
+                        <button type="button" class="segment-btn active" data-value="Non">NON</button>
+                        <button type="button" class="segment-btn" data-value="Oui">OUI</button>
+                    </div>
+                </div>
+                <div>
+                    <label>Poids (kg)</label>
+                    <input type="number" id="poids" placeholder="Ex: 24" step="0.1" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div style="grid-column: span 1;">
+                    <label>Âge</label>
+                    <input type="number" id="ageVal" placeholder="Ex: 2" required>
+                </div>
+                <div style="grid-column: span 1;">
+                    <label>Unité</label>
+                    <div class="segmented-control" id="ageUnitControl">
+                        <button type="button" class="segment-btn active" data-value="Ans">ANS</button>
+                        <button type="button" class="segment-btn" data-value="Mois">MOIS</button>
+                    </div>
+                </div>
+            </div>
+
+            <label>Niveau d'activité</label>
+            <div class="segmented-control" id="activiteControl">
+                <button type="button" class="segment-btn" data-value="Faible">FAIBLE</button>
+                <button type="button" class="segment-btn active" data-value="Normal">NORMAL</button>
+                <button type="button" class="segment-btn" data-value="Élevé">ÉLEVÉ</button>
+            </div>
+
+            <label>Allergies connues ?</label>
+            <div class="segmented-control" id="allergyControl">
+                <button type="button" class="segment-btn active" data-value="Non">NON</button>
+                <button type="button" class="segment-btn" data-value="Oui">OUI</button>
+            </div>
+            
+            <div id="allergyDetailsContainer">
+                <label>Précisez les allergies</label>
+                <textarea id="allergyDetails" placeholder="Ex: Poulet, céréales, bœuf..." rows="2"></textarea>
+            </div>
+
+            <label>Sélection des produits</label>
+            <div class="product-grid">
+                <div class="product-card" onclick="toggleProduct(this)">
+                    <div class="check-circle"></div>
+                    <span class="p-name">Compote Gainer</span>
+                    <div class="qty-controls" onclick="event.stopPropagation()">
+                        <button type="button" class="qty-btn" onclick="updateQty(this, -1)">-</button>
+                        <span class="qty-val">1</span>
+                        <button type="button" class="qty-btn" onclick="updateQty(this, 1)">+</button>
+                    </div>
+                </div>
+                <div class="product-card" onclick="toggleProduct(this)">
+                    <div class="check-circle"></div>
+                    <span class="p-name">Compote Fit</span>
+                    <div class="qty-controls" onclick="event.stopPropagation()">
+                        <button type="button" class="qty-btn" onclick="updateQty(this, -1)">-</button>
+                        <span class="qty-val">1</span>
+                        <button type="button" class="qty-btn" onclick="updateQty(this, 1)">+</button>
+                    </div>
+                </div>
+                <div class="product-card" onclick="toggleProduct(this)">
+                    <div class="check-circle"></div>
+                    <span class="p-name">Compote Équilibrée</span>
+                    <div class="qty-controls" onclick="event.stopPropagation()">
+                        <button type="button" class="qty-btn" onclick="updateQty(this, -1)">-</button>
+                        <span class="qty-val">1</span>
+                        <button type="button" class="qty-btn" onclick="updateQty(this, 1)">+</button>
+                    </div>
+                </div>
+                <div class="product-card" onclick="toggleProduct(this)">
+                    <div class="check-circle"></div>
+                    <span class="p-name">Compote Sea Food</span>
+                    <div class="qty-controls" onclick="event.stopPropagation()">
+                        <button type="button" class="qty-btn" onclick="updateQty(this, -1)">-</button>
+                        <span class="qty-val">1</span>
+                        <button type="button" class="qty-btn" onclick="updateQty(this, 1)">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-send">Valider sur WhatsApp</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const races = ["Akita Inu", "Pekinois", "American Bully","Dog de Bordeaux","Spitz", "Spitz nain", "Chow Chow","Pinscher","Pimscher nain","Boxer","Corgi","American Staffordshire Terrier","Poodle","Dalmatien","Sloughi","Teckel","Basenji","Beagle", "Beauceron", "Berger Allemand", "Aïdi","Braque allemand","Berger Australien", "Berger Belge Malinois", "Bichon", "Border Collie", "Bulldog Français", "Bouvier Bernois", "Bulldog Anglais", "Shih tzu","Cane Corso", "Caniche", "Carlin", "Cavalier King Charles","Dogue Argentin", "Papillon", "Chihuahua", "Cocker", "Dobermann", "Dogue Allemand", "Épagneul Breton", "Golden Retriever", "Husky Sibérien", "Jack Russell Terrier", "Labrador Retriever", "Labrador","Malamute de l'Alaska", "Mastiff", "Pékinois", "Rottweiler", "Samoyède", "Setter Anglais", "Shiba Inu", "Staffordshire Bull Terrier (Staffy)", "Yorkshire Terrier", "Staffy"];
+
+    document.querySelectorAll('.segmented-control').forEach(control => {
+        control.addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON') {
+                control.querySelectorAll('.segment-btn').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+                if(control.id === 'allergyControl') {
+                    document.getElementById('allergyDetailsContainer').style.display = (e.target.dataset.value === 'Oui') ? 'block' : 'none';
+                }
+            }
+        });
+    });
+
+    const raceInput = document.getElementById('raceInput');
+    const suggestionsBox = document.getElementById('raceSuggestions');
+    raceInput.addEventListener('input', function() {
+        const val = this.value.toLowerCase();
+        suggestionsBox.innerHTML = '';
+        if (!val) { suggestionsBox.style.display = 'none'; return; }
+        const filtered = races.filter(r => r.toLowerCase().includes(val));
+        filtered.forEach(r => {
+            const d = document.createElement('div');
+            d.className = 'suggestion-item';
+            d.innerText = r;
+            d.onclick = () => { raceInput.value = r; suggestionsBox.style.display = 'none'; };
+            suggestionsBox.appendChild(d);
+        });
+        suggestionsBox.style.display = filtered.length ? 'block' : 'none';
+    });
+
+    function toggleProduct(card) { card.classList.toggle('selected'); }
+    function updateQty(btn, change) {
+        const s = btn.parentElement.querySelector('.qty-val');
+        let v = parseInt(s.innerText) + change;
+        if (v > 0) s.innerText = v;
+    }
+
+    document.getElementById('orderForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        let items = [];
+        document.querySelectorAll('.product-card.selected').forEach(c => {
+            items.push(`• ${c.querySelector('.p-name').innerText} (x${c.querySelector('.qty-val').innerText})`);
+        });
+        
+        if (items.length === 0) { alert("Sélectionnez au moins un produit."); return; }
+
+        const steril = document.querySelector('#steriliseControl .active').dataset.value;
+        const unit = document.querySelector('#ageUnitControl .active').dataset.value;
+        const activ = document.querySelector('#activiteControl .active').dataset.value;
+        const hasAllergy = document.querySelector('#allergyControl .active').dataset.value;
+        const allergyInfo = hasAllergy === 'Oui' ? document.getElementById('allergyDetails').value : 'Aucune';
+
+        const msg = `*COMMANDE NUTRITION*%0A%0A` +
+                    `🛒 *PRODUITS :*%0A${items.join('%0A')}%0A%0A` +
+                    `🐕 *CHIEN :*%0A- Race : ${raceInput.value}%0A- Poids : ${document.getElementById('poids').value} kg%0A- Âge : ${document.getElementById('ageVal').value} ${unit}%0A- Stérilisé : ${steril}%0A- Activité : ${activ}%0A- Allergies : ${allergyInfo}`;
+
+        window.open(`https://wa.me/212669039537?text=${msg}`, '_blank');
+    });
+</script>
+</body>
+</html>
